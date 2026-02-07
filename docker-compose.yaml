@@ -1,0 +1,44 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    user: 1000:1000
+    ports:
+      - "8196:8196"
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - /mnt/d/Media-Server/jellyfin:/media:rw
+    restart: unless-stopped
+
+  cloudflared1:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-jellyfin
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_JELLYFIN_TOKEN}
+    env_file:
+      - .env
+    depends_on:
+      - jellyfin
+
+  zurg:
+    image: ghcr.io/debridmediamanager/zurg:v0.10.0-rc.4-1
+    container_name: zurg
+
+    volumes:
+      - /home/zuhair/zurg/config.yml:/app/config.yml:ro
+
+    ports:
+      - "9889:9889"
+
+    restart: unless-stopped
+
+  cloudflared2:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-zurg
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_ZURG_TOKEN}
+    env_file:
+      - .env
+    depends_on:
+      - zurg

@@ -1,0 +1,16 @@
+zurg: v1
+token: "YOUR_REALDEBRID_TOKEN_HERE"
+mount_path: "/mnt/zurg"
+
+serve_http: true
+port: 9999
+
+directories:
+  movies:
+    group: movies
+  shows:
+    group: shows
+
+force_ipv6: false
+cache_network_test_results: true
+enable_repair: false
